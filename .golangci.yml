@@ -55,7 +55,7 @@ linters:
       default-signifies-exhaustive: true
       # DHCP message types are an open IANA registry, not a closed enum: the
       # dhcp library gains a constant whenever a new message type is assigned.
-      ignore-enum-types: '^github\.com/insomniacslk/dhcp/dhcpv[46]\.MessageType$'
+      ignore-types: '^github\.com/insomniacslk/dhcp/dhcpv[46]\.MessageType$'
     govet:
       enable:
         - shadow
