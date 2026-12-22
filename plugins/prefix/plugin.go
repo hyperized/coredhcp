@@ -675,19 +675,23 @@ func defaultSweepInterval(leaseDuration time.Duration) time.Duration {
 // argument carrying a colon means the lease duration was left out. A duration
 // never contains one.
 func parseLeaseDuration(extra []string) (time.Duration, []string, error) {
-	if len(extra) == 0 || strings.Contains(extra[0], ":") {
+	if len(extra) == 0 {
 		return defaultLeaseDuration, extra, nil
 	}
-	duration, err := time.ParseDuration(extra[0])
+	first, rest := extra[0], extra[1:] //nolint:gosec // len(extra) == 0 returned above
+	if strings.Contains(first, ":") {
+		return defaultLeaseDuration, extra, nil
+	}
+	duration, err := time.ParseDuration(first)
 	if err != nil {
 		return 0, nil, fmt.Errorf("lease duration %q is not a duration: %w; use a Go duration such as 1h or 30m, or leave it out for the default of %s",
-			extra[0], err, defaultLeaseDuration)
+			first, err, defaultLeaseDuration)
 	}
 	if duration <= 0 {
 		return 0, nil, fmt.Errorf("lease duration %q is not above zero; use a duration such as 1h, or leave it out for the default of %s",
-			extra[0], defaultLeaseDuration)
+			first, defaultLeaseDuration)
 	}
-	return duration, extra[1:], nil
+	return duration, rest, nil
 }
 
 // pluginOptions holds the settings taken from the named key:value arguments
